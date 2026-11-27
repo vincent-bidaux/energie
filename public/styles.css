@@ -55,7 +55,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (min-width: 600px) {
   body { background: radial-gradient(1200px 700px at 50% -10%, #101522 0%, #000 60%) fixed; }
   .app { margin: 28px auto; min-height: calc(100dvh - 56px); border-radius: 44px; box-shadow: 0 0 0 1px #1d1d20, 0 40px 120px rgba(0, 0, 0, .8); overflow: hidden; }
-  .tabbar { border-radius: 0 0 44px 44px; }
+  .tabbar { bottom: 28px; border-radius: 0 0 44px 44px; }
+  .toast { bottom: 124px; }
 }
 
 .view { padding: calc(var(--safe-t) + 8px) var(--pad) calc(96px + var(--safe-b)); }

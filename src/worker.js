@@ -133,6 +133,17 @@ async function api(req, env, url) {
     return prefs(req, env, u);
   }
 
+  // Administration : récupération de données météo (Open-Meteo uniquement) pour l'entraînement du modèle
+  if (path === '/api/admin/fetch' && m === 'GET') {
+    const tok = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
+    if (!env.ADMIN_TOKEN || tok !== env.ADMIN_TOKEN) return json({ error: 'unauthorized' }, 401);
+    let target;
+    try { target = new URL(url.searchParams.get('url') || ''); } catch { return json({ error: 'bad_url' }, 400); }
+    if (target.protocol !== 'https:' || !/(^|\.)open-meteo\.com$/.test(target.hostname)) return json({ error: 'forbidden_host' }, 400);
+    const r = await fetch(target, { headers: { 'user-agent': 'tempo.abpq.cc' } });
+    return new Response(r.body, { status: r.status, headers: { 'content-type': r.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' } });
+  }
+
   // Administration : relance manuelle de l'ingestion
   if (path === '/api/admin/run' && m === 'POST') {
     const tok = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');

@@ -4,6 +4,7 @@ import { LABEL, addDays, parisNow, activeTempoDate, tempoPeriod, seasonStart, FR
 import { tariffAt, TARIFFS } from './tariffs.js';
 import { FORECAST_SOURCES } from './sources.js';
 import { ics } from './ics.js';
+import { MODEL } from './model.js';
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS' };
 const pub = (data, maxAge = 60) => json(data, 200, { ...CORS, 'cache-control': `public, max-age=${maxAge}` });
@@ -67,9 +68,10 @@ const META = {
     official: { name: 'RTE — Portail Services', url: 'https://www.services-rte.com/fr/visualisez-les-donnees-publiees-par-rte/calendrier-des-offres-de-fourniture-de-type-tempo.html' },
     pp: { name: 'RTE — Signaux PP', url: 'https://www.services-rte.com/fr/visualisez-les-donnees-publiees-par-rte/signaux-pp.html' },
     fallback: { name: 'Jour Tempo (RTE, via Jour Tempo)', url: 'https://jourtempo.fr/api/' },
-    forecasts: Object.fromEntries(Object.entries(FORECAST_SOURCES).map(([k, v]) => [k, { name: v.name, url: v.url, license: v.license, weight: v.weight }])),
+    forecasts: Object.fromEntries(Object.entries(FORECAST_SOURCES).map(([k, v]) => [k, { name: v.name, url: v.url, license: v.license, weight: v.weightLabel }])),
   },
   tariffs: TARIFFS,
+  model: { version: MODEL.version, trainedThrough: MODEL.trainedThrough, skill: MODEL.skill },
 };
 
 async function api(req, env, url) {
@@ -148,6 +150,7 @@ async function api(req, env, url) {
   if (path === '/api/admin/run' && m === 'POST') {
     const tok = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
     if (!env.ADMIN_TOKEN || tok !== env.ADMIN_TOKEN) return json({ error: 'unauthorized' }, 401);
+    if (url.searchParams.get('model') === '1') await env.DB.prepare("DELETE FROM meta WHERE key = 'model_run_at'").run();
     const snap = await run(env, { full: true });
     return json({ ok: true, seasons: snap?.seasons.map((s) => [s.id, s.str.length, s.complete]), status: snap?.status });
   }

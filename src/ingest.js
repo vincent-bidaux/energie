@@ -5,6 +5,7 @@ import {
 } from './rules.js';
 import { buildForecast, buildHistoryStats } from './forecast.js';
 import { sendAlerts } from './alerts.js';
+import { fetchEnsemble, ensembleToDays, simulate, refreshState, MODEL } from './model.js';
 
 const now = () => Date.now();
 
@@ -101,6 +102,7 @@ export async function refreshForecasts(env) {
   const t = now();
   for (const [id, s] of Object.entries(src.FORECAST_SOURCES)) {
     try {
+      if (s.own) continue;
       const rows = await s.fetch();
       await env.DB.prepare('DELETE FROM forecasts WHERE source = ?').bind(id).run();
       if (rows.length) {
@@ -112,6 +114,45 @@ export async function refreshForecasts(env) {
     } catch (e) {
       await status(env, `fc:${id}`, false, { error: e.message });
     }
+  }
+}
+
+/** Notre modèle : état glissant (1×/jour) + ensemble ECMWF (toutes les 3 h) → probabilités J+1..J+15 */
+export async function refreshOwnModel(env, { force = false } = {}) {
+  const today = parisNow().date;
+  const last = Number(await getMeta(env, 'model_run_at')) || 0;
+  if (!force && now() - last < 3 * 36e5) return null;
+  try {
+    let state = JSON.parse((await getMeta(env, 'model_state')) || 'null');
+    if (!state || state.asOf !== today) {
+      try { state = await refreshState(today); await setMeta(env, 'model_state', state); await status(env, 'model-state', true, { days: state.days }); }
+      catch (e) { await status(env, 'model-state', false, { error: e.message }); state = state || { ...MODEL.state, fallback: true }; }
+    }
+    const ens = ensembleToDays(await fetchEnsemble());
+    const season = seasonOf(today);
+    const { results } = await env.DB.prepare('SELECT date, color FROM days WHERE date >= ? AND date <= ?').bind(seasonStart(season), seasonEnd(season)).all();
+    const known = Object.fromEntries(results.map((r) => [r.date, r.color]));
+    const used = { WHITE: 0, RED: 0 };
+    for (const c of Object.values(known)) if (used[c] != null) used[c]++;
+    const dates = [];
+    for (let i = 1; i <= 15; i++) { const d = addDays(today, i); if (!known[d] && ens.days.includes(d)) dates.push(d); }
+    // jours consécutifs uniquement (les stocks avancent jour après jour)
+    const run = [];
+    for (const d of dates) { if (run.length && diffDays(run.at(-1), d) !== 1) break; run.push(d); }
+    const rows = simulate({ dates: run, ensDays: ens, state, remaining: { WHITE: 43 - used.WHITE, RED: 22 - used.RED }, sigma: 1500 });
+    const t = now();
+    await env.DB.prepare("DELETE FROM forecasts WHERE source = 'tempo-maison'").run();
+    if (rows.length) {
+      await env.DB.batch(rows.map((r) => env.DB.prepare(
+        'INSERT INTO forecasts (source, date, color, p_blue, p_white, p_red, note, temp, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      ).bind('tempo-maison', r.date, r.color, r.p.BLUE, r.p.WHITE, r.p.RED, JSON.stringify(r.info), null, t)));
+    }
+    await setMeta(env, 'model_run_at', String(t));
+    await status(env, 'fc:tempo-maison', true, { count: rows.length, members: ens.members.length, state: state.asOf });
+    return rows;
+  } catch (e) {
+    await status(env, 'fc:tempo-maison', false, { error: e.message });
+    return null;
   }
 }
 
@@ -164,7 +205,9 @@ export async function buildSnapshot(env) {
   const { results: fcRows } = await env.DB.prepare('SELECT * FROM forecasts WHERE date > ?').bind(today).all();
   const sources = {};
   for (const r of fcRows) {
-    (sources[r.source] ||= {})[r.date] = { color: r.color, p: { BLUE: r.p_blue, WHITE: r.p_white, RED: r.p_red }, note: r.note };
+    let info = null;
+    if (r.source === 'tempo-maison' && r.note) { try { info = JSON.parse(r.note); } catch {} }
+    (sources[r.source] ||= {})[r.date] = { color: r.color, p: { BLUE: r.p_blue, WHITE: r.p_white, RED: r.p_red }, note: info ? null : r.note, ...(info ? { info } : {}) };
   }
   const weights = Object.fromEntries(Object.entries(src.FORECAST_SOURCES).map(([k, v]) => [k, v.weight]));
   const stats = buildHistoryStats(seasons);
@@ -229,6 +272,7 @@ export async function run(env, { full = false } = {}) {
   if (full) {
     await refreshPP(env);
     await refreshForecasts(env);
+    await refreshOwnModel(env);
     const lastSeason = await getMeta(env, 'seasonCheck');
     if (lastSeason !== today) {
       try { await refreshSeason(env, seasonOf(today)); await setMeta(env, 'seasonCheck', today); } catch (e) { await status(env, 'rte-history', false, { error: e.message }); }

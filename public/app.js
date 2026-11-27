@@ -236,7 +236,7 @@ function viewToday() {
   <div class="duo">${tomorrowTile(now)}${forecastTile(addDays(now.date, 2), 'Après-demain')}</div>
   <div class="section-h"><h2>Les 2 semaines</h2><span class="aside">prévisions</span></div>
   ${dayStrip(addDays(now.date, 3))}
-  <p class="caption">Consensus de <a href="https://www.calendrier-tempo.fr" target="_blank" rel="noopener">Calendrier Tempo EDF</a>, <a href="https://open-dpe.fr/tempo-forecast/" target="_blank" rel="noopener">Open DPE</a>, des signaux PP de RTE et de l’historique depuis 2014. Seule la couleur publiée par RTE fait foi.</p>
+  <p class="caption">Consensus de notre modèle (<a href="#/reglages">Tempo maison</a>), de <a href="https://www.calendrier-tempo.fr" target="_blank" rel="noopener">Calendrier Tempo EDF</a>, d’<a href="https://open-dpe.fr/tempo-forecast/" target="_blank" rel="noopener">Open DPE</a>, des signaux PP de RTE et de l’historique depuis 2014. Seule la couleur publiée par RTE fait foi.</p>
   <div class="section-h"><h2>Saison ${seasonLabel(d.season)}</h2><a class="aside" href="#/calendrier">Calendrier ›</a></div>
   ${seasonCard(d.season, live)}
   <div class="section-h"><h2>Tarifs</h2><span class="aside">€/kWh</span></div>
@@ -459,10 +459,13 @@ function viewSettings() {
     <a class="cell" href="https://www.services-rte.com/fr/visualisez-les-donnees-publiees-par-rte/calendrier-des-offres-de-fourniture-de-type-tempo.html" target="_blank" rel="noopener"><span class="grow">RTE — couleurs officielles<div class="sub">Portail Services RTE · fait foi</div></span>${stl('rte')}</a>
     <a class="cell" href="https://www.services-rte.com/fr/visualisez-les-donnees-publiees-par-rte/signaux-pp.html" target="_blank" rel="noopener"><span class="grow">RTE — signaux PP<div class="sub">Un jour PP est un jour rouge (depuis nov. 2026)</div></span>${stl('rte-pp')}</a>
     <a class="cell" href="https://jourtempo.fr/api/" target="_blank" rel="noopener"><span class="grow">Jour Tempo<div class="sub">Relais de secours · « RTE, via Jour Tempo »</div></span>${st.jourtempo ? stl('jourtempo') : '<span class="val">en réserve</span>'}</a>
+    <a class="cell" href="https://github.com/vincent-bidaux/tempo/blob/main/docs/MODELE.md" target="_blank" rel="noopener"><span class="grow">Tempo maison<div class="sub">Notre modèle · météo ECMWF via Open-Meteo, éCO2mix RTE</div></span>${stl('fc:tempo-maison')}</a>
     <a class="cell" href="https://www.calendrier-tempo.fr" target="_blank" rel="noopener"><span class="grow">Calendrier Tempo EDF<div class="sub">Prévisions J+15 · CC BY 4.0</div></span>${stl('fc:calendrier-tempo')}</a>
     <a class="cell" href="https://open-dpe.fr/tempo-forecast/" target="_blank" rel="noopener"><span class="grow">Open DPE<div class="sub">Prévisions ~J+9</div></span>${stl('fc:open-dpe')}</a>
   </div>
   <p class="caption">Tempo n’est affilié ni à EDF ni à RTE. Méthode, règles et crédits détaillés : <a href="https://github.com/vincent-bidaux/tempo/blob/main/docs/TEMPO.md" target="_blank" rel="noopener">docs/TEMPO.md</a>.</p>
+
+  ${modelSection()}
 
   <div class="section-h"><h2>Les règles en bref</h2></div>
   <div class="card prose">
@@ -475,6 +478,23 @@ function viewSettings() {
     </ul>
   </div>
   <p class="caption" style="text-align:center;margin-top:24px">Tempo · <a href="https://github.com/vincent-bidaux/tempo" target="_blank" rel="noopener">code source</a></p>`;
+}
+
+function modelSection() {
+  const m = state.data?.meta?.model; if (!m?.skill) return '';
+  const rows = ['1', '3', '5', '7'].filter((h) => m.skill[h]).map((h) => {
+    const k = m.skill[h];
+    return `<div class="k">J+${h}</div><div class="v">${esc(k.w)}</div><div class="v">${esc(k.r)}</div><div class="v">${k.fa}</div>`;
+  }).join('');
+  return `<div class="section-h"><h2>Notre modèle</h2></div>
+  <div class="card prose">
+    <p style="margin:0 0 10px">Tempo maison reproduit l’algorithme publié par RTE : il prévoit la consommation nette (consommation − éolien − solaire) avec 51 scénarios météo ECMWF, la ramène à l’échelle RTE et la compare aux seuils du jour, en tenant compte des jours restants.</p>
+    <div class="prices" style="grid-template-columns:auto 1fr 1fr 1fr">
+      <div class="h"></div><div class="h" style="text-align:right">Blancs vus</div><div class="h" style="text-align:right">Rouges vus</div><div class="h" style="text-align:right">Fausses alertes</div>
+      ${rows}
+    </div>
+  </div>
+  <p class="caption">Test sur les hivers 2024–25 et 2025–26 (nov. → mars), avec les prévisions météo archivées et un modèle entraîné sur les années précédentes. Entraîné jusqu’au ${fmtDay(m.trainedThrough)}. <a href="https://github.com/vincent-bidaux/tempo/blob/main/docs/MODELE.md" target="_blank" rel="noopener">Méthode</a>. Météo : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), consommation : RTE éCO2mix.</p>`;
 }
 
 // ——— feuille de détail ———
@@ -497,6 +517,8 @@ function openDay(date) {
       body += '<h3>Par source</h3>';
       for (const [k, v] of src) body += `<div class="srcline"><span class="dot c-${v.color}"></span><span class="grow">${esc(srcNames[k]?.name || k)}</span><span class="mini">${bars3(v.p)}</span></div>`;
       if (f.history) body += `<div class="srcline"><span class="dot c-${COLORS.reduce((a, b) => (f.history[b] > f.history[a] ? b : a))}"></span><span class="grow">Historique 2014 → 2026</span><span class="mini">${bars3(f.history)}</span></div>`;
+      const own = f.sources?.['tempo-maison']?.info;
+      if (own) body += tensionGauge(own, date);
     }
   } else if (t) {
     body += COLORS.filter((c) => c !== 'BLUE').map((c) => `<div class="probrow c-${c}"><span>${LABEL[c]}</span><span class="track"><i style="width:${t[c] * 100}%"></i></span><span class="pv">${pct(t[c])}</span></div>`).join('');
@@ -510,6 +532,21 @@ function openDay(date) {
   $('#sheet-body').innerHTML = body;
   $('#sheet').hidden = false;
 }
+/** Jauge « tension » de notre modèle : indice RTE prévu (C_std) face aux seuils blanc et rouge */
+function tensionGauge(i, date) {
+  const redOk = weekday(date) > 0 && weekday(date) < 6 && (+date.slice(5, 7) >= 11 || +date.slice(5, 7) <= 3) && !isHoliday(date);
+  const max = Math.max(2.4, i.cstdHi + 0.2, i.red + 0.4), min = Math.min(0, i.cstdLo - 0.2);
+  const x = (v) => `${((v - min) / (max - min)) * 100}%`;
+  const wz = `left:${x(i.white)};width:calc(${x(redOk ? i.red : max)} - ${x(i.white)})`;
+  return `<h3>Pourquoi, selon notre modèle</h3>
+  <div class="gauge" role="img" aria-label="Indice prévu ${i.cstd}, seuil blanc ${i.white}, seuil rouge ${i.red}">
+    <div class="gtrack"><i class="zw" style="${wz}"></i>${redOk ? `<i class="zr" style="left:${x(i.red)};right:0"></i>` : ''}
+      <i class="grange" style="left:${x(i.cstdLo)};width:calc(${x(i.cstdHi)} - ${x(i.cstdLo)})"></i><i class="gdot" style="left:${x(i.cstd)}"></i></div>
+    <div class="gticks"><span style="left:${x(i.white)}">blanc ${String(i.white).replace('.', ',')}</span>${redOk ? `<span style="left:${x(i.red)}">rouge ${String(i.red).replace('.', ',')}</span>` : ''}</div>
+  </div>
+  <p class="caption">Consommation nette prévue (conso − éolien − solaire) : <b>${(i.net / 1000).toFixed(1).replace('.', ',')} GW</b> (${(i.netLo / 1000).toFixed(0)}–${(i.netHi / 1000).toFixed(0)} GW). Ramenée à l’échelle RTE, elle donne un indice de <b>${String(i.cstd).replace('.', ',')}</b> à comparer aux seuils du jour, qui baissent au fil de la saison et remontent quand il reste beaucoup de jours à placer. ${i.members} scénarios météo ECMWF.</p>`;
+}
+
 function closeSheet() { $('#sheet').hidden = true; }
 
 // ——— routage ———
@@ -528,7 +565,7 @@ function render() {
     if (t) requestAnimationFrame(() => t.scrollIntoView({ block: 'center' }));
   }
 }
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => { closeSheet(); render(); });
 
 // ——— interactions ———
 document.addEventListener('click', async (e) => {

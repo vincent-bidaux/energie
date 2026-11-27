@@ -7,7 +7,7 @@ Couleur Tempo EDF d'aujourd'hui et de demain, prévisions jusqu'à J+15, calendr
 - **Historique** : une grille par saison (mois × jours), rouges et blancs cumulés comparés aux saisons passées, répartition par mois.
 - **Réglages** : compte par code email (sans mot de passe), alertes email la veille d'un jour rouge ou blanc, palettes, liens d'intégration.
 
-Règles, sources, crédits et méthode de prévision : **[docs/TEMPO.md](docs/TEMPO.md)**.
+Règles, sources, crédits et méthode de prévision : **[docs/TEMPO.md](docs/TEMPO.md)**. Notre modèle de prévision : **[docs/MODELE.md](docs/MODELE.md)** (entraînement dans `model/`).
 
 ## API publique (CORS ouvert)
 
@@ -38,6 +38,8 @@ src/
   ingest.js     ingestion, repli, instantané
   sources.js    appels RTE, Jour Tempo, Calendrier Tempo EDF, Open DPE
   forecast.js   prévision consensus + tendance
+  model.js      notre modèle : météo d'ensemble → conso nette → algorithme RTE
+  model.json    coefficients entraînés (généré par model/export.py)
   rules.js      règles Tempo, jours fériés, saisons
   tariffs.js    grille de prix
   auth.js       connexion par code email, préférences
@@ -68,5 +70,6 @@ curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" https://tempo.abpq.cc/api/a
 - Couleurs officielles : **RTE**.
 - Repli : « RTE, via Jour Tempo ».
 - Prévisions : [Calendrier Tempo EDF](https://www.calendrier-tempo.fr) (CC BY 4.0) et [Open DPE](https://open-dpe.fr/tempo-forecast/).
+- Notre modèle : météo [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0, ensemble ECMWF), consommation éCO2mix RTE via [ODRÉ](https://odre.opendatasoft.com/).
 
 Tempo n'est affilié ni à EDF ni à RTE. Seule la couleur publiée par RTE fait foi.

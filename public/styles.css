@@ -304,6 +304,16 @@ code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:
 .srcline .grow { flex: 1; }
 .srcline .mini { display: flex; width: 90px; height: 6px; border-radius: 3px; overflow: hidden; gap: 1px; }
 
+/* ——— Jauge de tension (notre modèle) ——— */
+.gauge { margin: 10px 0 4px; }
+.gtrack { position: relative; height: 14px; border-radius: 7px; background: color-mix(in oklab, var(--blue) 30%, var(--card-2)); overflow: hidden; }
+.gtrack .zw { position: absolute; top: 0; bottom: 0; background: color-mix(in oklab, var(--white) 55%, var(--card-2)); }
+.gtrack .zr { position: absolute; top: 0; bottom: 0; background: color-mix(in oklab, var(--red) 70%, var(--card-2)); }
+.gtrack .grange { position: absolute; top: 4px; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, .45); }
+.gtrack .gdot { position: absolute; top: 1px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #000, 0 2px 6px rgba(0, 0, 0, .5); }
+.gticks { position: relative; height: 18px; font-size: 11px; color: var(--label-2); }
+.gticks span { position: absolute; top: 3px; transform: translateX(-50%); white-space: nowrap; }
+
 /* ——— Barre d'onglets ——— */
 .tabbar {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 440px; z-index: 20;

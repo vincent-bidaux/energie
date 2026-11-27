@@ -88,7 +88,9 @@ export function normalize(p) {
   return { BLUE: (p.BLUE || 0) / s, WHITE: (p.WHITE || 0) / s, RED: (p.RED || 0) / s };
 }
 
+// Poids dans le consensus selon l'horizon h (jours). Notre modèle domine à court terme (backtest : docs/MODELE.md).
 export const FORECAST_SOURCES = {
-  'calendrier-tempo': { name: 'Calendrier Tempo EDF', url: 'https://www.calendrier-tempo.fr', license: 'CC BY 4.0', fetch: calendrierTempo, weight: 0.5 },
-  'open-dpe': { name: 'Open DPE', url: 'https://open-dpe.fr/tempo-forecast/', license: 'CC BY 4.0', fetch: openDpe, weight: 0.2 },
+  'tempo-maison': { name: 'Tempo maison (notre modèle)', url: 'https://github.com/vincent-bidaux/tempo/blob/main/docs/MODELE.md', license: 'MIT', own: true, weight: (h) => (h <= 3 ? 0.6 : h <= 7 ? 0.45 : 0.3), weightLabel: '0,6 → 0,3' },
+  'calendrier-tempo': { name: 'Calendrier Tempo EDF', url: 'https://www.calendrier-tempo.fr', license: 'CC BY 4.0', fetch: calendrierTempo, weight: (h) => (h <= 3 ? 0.3 : 0.4), weightLabel: '0,3 → 0,4' },
+  'open-dpe': { name: 'Open DPE', url: 'https://open-dpe.fr/tempo-forecast/', license: 'CC BY 4.0', fetch: openDpe, weight: (h) => (h <= 3 ? 0.1 : 0.15), weightLabel: '0,1 → 0,15' },
 };

@@ -42,6 +42,7 @@ Dernière vérification : 27 novembre 2026. Tempo (cette app) n'est affiliée ni
 | Repli si RTE ne répond pas | [Jour Tempo](https://jourtempo.fr/api/) : `https://jourtempo.fr/api/v1/tempo.json` | JSON, sans clé, CORS ouvert. Au plus un appel toutes les 10 min. | « RTE, via Jour Tempo » |
 | Prévisions J+2 à J+15 | [Calendrier Tempo EDF](https://www.calendrier-tempo.fr/api-tempo) : `/api/predictions` | JSON, sans clé | **CC BY 4.0**, citer calendrier-tempo.fr avec un lien |
 | Prévisions J+1 à J+9 | [Open DPE](https://open-dpe.fr/tempo-forecast/) : `https://open-dpe.fr/assets/tempo_days_lite.json` | JSON, sans clé | Page sous CC BY 4.0 |
+| Notre modèle | Météo [Open-Meteo](https://open-meteo.com/) (ensemble ECMWF) et éCO2mix RTE via [ODRÉ](https://odre.opendatasoft.com/) | JSON, sans clé | Open-Meteo CC BY 4.0, RTE Licence Ouverte |
 | Prix du kWh | Grille du tarif réglementé au 1er août 2026 | — | [EDF](https://particulier.edf.fr/fr/accueil/guide-energie/electricite/prix-electricite-fournisseurs.html), [Moneyvox](https://www.moneyvox.fr/energie/actualites/110948/electricite-ce-qui-va-changer-pour-les-jours-rouges-de-option-tempo-edf-et-des-eld), [Quelle Énergie](https://www.quelleenergie.fr/energie/fournisseurs-electricite/tempo-edf) |
 
 Prix TTC au 1er août 2026, identiques quelle que soit la puissance :
@@ -93,9 +94,10 @@ Pour chaque jour non publié, de J+1 à J+15 (`src/forecast.js`) :
 
 1. **Règles.** On ne garde que les couleurs possibles : dimanche bleu, samedi jamais rouge, rouge seulement du 1/11 au 31/03 en semaine, hors fériés et hors 24 et 31 décembre. Les quotas restants et le plafond du tunnel mensuel sont aussi appliqués.
 2. **Signal PP.** Si RTE a annoncé un jour PP, le jour est rouge à 97 %.
-3. **Moyenne pondérée** des probabilités :
-   - Calendrier Tempo EDF (poids 0,5) ;
-   - Open DPE (poids 0,2) ;
+3. **Moyenne pondérée** des probabilités, avec un poids qui dépend de l'horizon :
+   - **Tempo maison**, notre modèle (poids 0,6 → 0,3) : reproduction de l'algorithme RTE à partir d'une météo d'ensemble ECMWF, voir **[MODELE.md](MODELE.md)** ;
+   - Calendrier Tempo EDF (poids 0,3 → 0,4) ;
+   - Open DPE (poids 0,1 → 0,15) ;
    - **tendance historique** (poids 0,2) : fréquence de chaque couleur à ± 10 jours de la même date, pour le même type de jour (semaine, samedi, dimanche, férié), sur les saisons complètes depuis 2014-2015.
 4. On renormalise sur les couleurs possibles. La couleur affichée est la plus probable, et la confiance est sa probabilité.
 
@@ -128,7 +130,11 @@ Les sources divergent souvent. Le 27/11/2026, pour le lundi 30/11 :
 
 Le même jour, Open DPE donnait le 28/11 bleu, alors que la couleur officielle publiée est blanche. C'est pourquoi son poids est plus faible.
 
-## 5. Pistes pour une prévision maison
+## 5. Prévision maison
+
+C'est fait : voir **[MODELE.md](MODELE.md)**. À J+1, sur les hivers 2024-2026, le modèle voit 87 % des jours non bleus.
+
+Pistes d'amélioration :
 
 - **Données ouvertes sans clé** :
   - consommation prévue J et J+1 sur [ODRÉ éCO2mix](https://odre.opendatasoft.com/explore/dataset/eco2mix-national-tr/) ;

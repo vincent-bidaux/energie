@@ -4,10 +4,11 @@
   "description": "Tempo EDF : couleur du jour, de demain, prévisions, calendrier et historique — tempo.abpq.cc",
   "main": "src/worker.js",
   "scripts": {
-    "test": "node --test test/rules.test.mjs",
-    "local": "node --no-warnings scripts/local-run.mjs",
+    "test": "esbuild test/model.test.mjs --bundle --platform=node --format=esm --outfile=dist/model.test.mjs --log-level=warning && node --test test/rules.test.mjs dist/model.test.mjs",
+    "local": "esbuild scripts/local-run.mjs --bundle --platform=node --format=esm --outfile=dist/local-run.mjs --log-level=warning && node --no-warnings dist/local-run.mjs",
     "deploy": "wrangler deploy",
-    "check": "esbuild src/worker.js --bundle --format=esm --platform=neutral --outfile=dist/worker.js"
+    "check": "esbuild src/worker.js --bundle --format=esm --platform=neutral --outfile=dist/worker.js",
+    "dev": "esbuild scripts/dev-server.mjs --bundle --platform=node --format=esm --outfile=dist/dev-server.mjs --log-level=warning && node --no-warnings dist/dev-server.mjs"
   },
   "license": "MIT",
   "devDependencies": {

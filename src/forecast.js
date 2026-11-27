@@ -98,8 +98,9 @@ export function buildForecast({ today, official, pp, sources, weights, stats, re
     for (const [src, byDate] of Object.entries(sources || {})) {
       const f = byDate?.[d];
       if (!f) continue;
-      const w = weights?.[src] ?? 0.3;
-      perSource[src] = { color: f.color, p: r2(mask(f.p, COLORS)) };
+      const wv = weights?.[src];
+      const w = typeof wv === 'function' ? wv(i) : wv ?? 0.3;
+      perSource[src] = { color: f.color, p: r2(mask(f.p, COLORS)), ...(f.info ? { info: f.info } : {}) };
       for (const c of COLORS) acc[c] += w * f.p[c];
       wsum += w;
     }

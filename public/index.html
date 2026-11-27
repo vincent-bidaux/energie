@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tempo — couleur du jour, de demain et prévisions</title>
+  <meta name="description" content="Couleur Tempo d'aujourd'hui et de demain, prévisions, calendrier de la saison et historique depuis 2014.">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tempo">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app" class="app" aria-live="polite">
+    <main id="view" class="view"></main>
+    <nav class="tabbar" role="tablist" aria-label="Navigation">
+      <a href="#/" role="tab" data-tab="today">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="5.5"/><path d="M14 3.5v2.6M14 21.9v2.6M24.5 14h-2.6M6.1 14H3.5M21.4 6.6l-1.8 1.8M8.4 19.6l-1.8 1.8M21.4 21.4l-1.8-1.8M8.4 8.4 6.6 6.6"/></svg>
+        <span>Aujourd’hui</span></a>
+      <a href="#/calendrier" role="tab" data-tab="calendar">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="5.5" width="20" height="18" rx="4"/><path d="M4 11h20M9.5 3.5v4M18.5 3.5v4"/><circle class="f" cx="10" cy="16" r="1.4"/><circle class="f" cx="14" cy="16" r="1.4"/><circle class="f" cx="18" cy="16" r="1.4"/><circle class="f" cx="10" cy="20" r="1.4"/></svg>
+        <span>Calendrier</span></a>
+      <a href="#/historique" role="tab" data-tab="history">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 23V13M11 23V6M17 23v-8M23 23V9"/></svg>
+        <span>Historique</span></a>
+      <a href="#/reglages" role="tab" data-tab="settings">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 8h11M20 8h3M5 14h3M12 14h11M5 20h9M18 20h5"/><circle cx="18" cy="8" r="2.2"/><circle cx="10" cy="14" r="2.2"/><circle cx="16" cy="20" r="2.2"/></svg>
+        <span>Réglages</span></a>
+    </nav>
+    <div id="sheet" class="sheet" hidden>
+      <div class="sheet-backdrop" data-close></div>
+      <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div class="sheet-grabber" data-close></div>
+        <div id="sheet-body"></div>
+      </section>
+    </div>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </div>
+  <noscript><p style="padding:24px;color:#fff">Tempo a besoin de JavaScript.</p></noscript>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

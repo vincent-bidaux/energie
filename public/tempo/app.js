@@ -450,6 +450,9 @@ function viewSettings() {
   <div class="section-h"><h2>Apparence</h2></div>
   <div class="palette-pick">${palettes.map(([id, name, sw]) => `<button data-palette="${id}" aria-pressed="${prefs.palette === id}"><span class="sw">${sw.map((c) => `<i style="background:${c}"></i>`).join('')}</span><span>${name}</span></button>`).join('')}</div>
 
+  <div class="section-h"><h2>Énergie</h2></div>
+  <div class="group"><a class="cell" href="/dashboard/"><span class="grow">Tableau de bord énergie<div class="sub">Linky, Gazpar et Tempo : consommation, coûts, comparaisons</div></span><span class="val">›</span></a></div>
+
   <div class="section-h"><h2>Intégrations</h2></div>
   <div class="group">${integ.map(([t, u]) => `<button class="cell" data-copy="${esc(u)}"><span class="grow">${t}<div class="sub mono">${esc(u.replace(/^https?:\/\//, ''))}</div></span><span class="val">Copier</span></button>`).join('')}</div>
   <p class="caption">Pour vos propres écrans, Raccourcis iOS, Home Assistant ou un ESP32. Accès libre, CORS ouvert. Le format texte renvoie <code>aujourd’hui;demain;période;couleur en cours;prix</code>.</p>
@@ -459,11 +462,11 @@ function viewSettings() {
     <a class="cell" href="https://www.services-rte.com/fr/visualisez-les-donnees-publiees-par-rte/calendrier-des-offres-de-fourniture-de-type-tempo.html" target="_blank" rel="noopener"><span class="grow">RTE — couleurs officielles<div class="sub">Portail Services RTE · fait foi</div></span>${stl('rte')}</a>
     <a class="cell" href="https://www.services-rte.com/fr/visualisez-les-donnees-publiees-par-rte/signaux-pp.html" target="_blank" rel="noopener"><span class="grow">RTE — signaux PP<div class="sub">Un jour PP est un jour rouge (depuis nov. 2026)</div></span>${stl('rte-pp')}</a>
     <a class="cell" href="https://jourtempo.fr/api/" target="_blank" rel="noopener"><span class="grow">Jour Tempo<div class="sub">Relais de secours · « RTE, via Jour Tempo »</div></span>${st.jourtempo ? stl('jourtempo') : '<span class="val">en réserve</span>'}</a>
-    <a class="cell" href="https://github.com/vincent-bidaux/tempo/blob/main/docs/MODELE.md" target="_blank" rel="noopener"><span class="grow">Tempo maison<div class="sub">Notre modèle · météo ECMWF via Open-Meteo, éCO2mix RTE</div></span>${stl('fc:tempo-maison')}</a>
+    <a class="cell" href="https://github.com/vincent-bidaux/energie/blob/main/docs/MODELE.md" target="_blank" rel="noopener"><span class="grow">Tempo maison<div class="sub">Notre modèle · météo ECMWF via Open-Meteo, éCO2mix RTE</div></span>${stl('fc:tempo-maison')}</a>
     <a class="cell" href="https://www.calendrier-tempo.fr" target="_blank" rel="noopener"><span class="grow">Calendrier Tempo EDF<div class="sub">Prévisions J+15 · CC BY 4.0</div></span>${stl('fc:calendrier-tempo')}</a>
     <a class="cell" href="https://open-dpe.fr/tempo-forecast/" target="_blank" rel="noopener"><span class="grow">Open DPE<div class="sub">Prévisions ~J+9</div></span>${stl('fc:open-dpe')}</a>
   </div>
-  <p class="caption">Tempo n’est affilié ni à EDF ni à RTE. Méthode, règles et crédits détaillés : <a href="https://github.com/vincent-bidaux/tempo/blob/main/docs/TEMPO.md" target="_blank" rel="noopener">docs/TEMPO.md</a>.</p>
+  <p class="caption">Tempo n’est affilié ni à EDF ni à RTE. Méthode, règles et crédits détaillés : <a href="https://github.com/vincent-bidaux/energie/blob/main/docs/TEMPO.md" target="_blank" rel="noopener">docs/TEMPO.md</a>.</p>
 
   ${modelSection()}
 
@@ -477,7 +480,7 @@ function viewSettings() {
       <li>RTE publie la couleur du lendemain vers <b>10 h 30</b>. Depuis l’hiver 2026–2027, un jour de pointe (PP) du mécanisme de capacité est un jour rouge.</li>
     </ul>
   </div>
-  <p class="caption" style="text-align:center;margin-top:24px">Tempo · <a href="https://github.com/vincent-bidaux/tempo" target="_blank" rel="noopener">code source</a></p>`;
+  <p class="caption" style="text-align:center;margin-top:24px">Tempo · <a href="https://github.com/vincent-bidaux/energie" target="_blank" rel="noopener">code source</a></p>`;
 }
 
 function modelSection() {
@@ -494,7 +497,7 @@ function modelSection() {
       ${rows}
     </div>
   </div>
-  <p class="caption">Test sur les hivers 2024–25 et 2025–26 (nov. → mars), avec les prévisions météo archivées et un modèle entraîné sur les années précédentes. Entraîné jusqu’au ${fmtDay(m.trainedThrough)}. <a href="https://github.com/vincent-bidaux/tempo/blob/main/docs/MODELE.md" target="_blank" rel="noopener">Méthode</a>. Météo : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), consommation : RTE éCO2mix.</p>`;
+  <p class="caption">Test sur les hivers 2024–25 et 2025–26 (nov. → mars), avec les prévisions météo archivées et un modèle entraîné sur les années précédentes. Entraîné jusqu’au ${fmtDay(m.trainedThrough)}. <a href="https://github.com/vincent-bidaux/energie/blob/main/docs/MODELE.md" target="_blank" rel="noopener">Méthode</a>. Météo : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), consommation : RTE éCO2mix.</p>`;
 }
 
 // ——— feuille de détail ———

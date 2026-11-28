@@ -24,7 +24,7 @@ export async function sendAlerts(env, snap, today) {
     if (!p?.alerts?.[key]) continue;
     const day = fmtDate(tomorrow);
     const subject = `Demain, ${day} : jour ${LABEL[color].toLowerCase()} Tempo`;
-    const text = `Demain (${day}) est un jour ${LABEL[color]}.\nHeures pleines 6h–22h : ${price.HP.toFixed(4)} €/kWh\nHeures creuses 22h–6h : ${price.HC.toFixed(4)} €/kWh\nJours ${LABEL[color].toLowerCase()}s restants : ${left ?? '—'}\n\n${env.APP_ORIGIN}\nPour arrêter ces alertes : Réglages → Alertes.`;
+    const text = `Demain (${day}) est un jour ${LABEL[color]}.\nHeures pleines 6h–22h : ${price.HP.toFixed(4)} €/kWh\nHeures creuses 22h–6h : ${price.HC.toFixed(4)} €/kWh\nJours ${LABEL[color].toLowerCase()}s restants : ${left ?? '—'}\n\n${env.APP_ORIGIN}/tempo/\nPour arrêter ces alertes : Réglages → Alertes.`;
     const html = `<!doctype html><html><body style="margin:0;background:#000;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Helvetica,Arial,sans-serif;color:#f5f5f7">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:36px 12px"><tr><td align="center">
 <table role="presentation" width="420" cellpadding="0" cellspacing="0" style="max-width:420px;background:#1c1c1e;border-radius:20px;padding:28px">
@@ -33,7 +33,7 @@ export async function sendAlerts(env, snap, today) {
 <span style="font-size:30px;font-weight:700;vertical-align:middle;padding-left:8px">${LABEL[color]}</span></td></tr>
 <tr><td style="font-size:15px;color:#8e8e93;text-transform:capitalize">${day}</td></tr>
 <tr><td style="padding-top:18px;font-size:15px;line-height:1.6">Heures pleines 6h–22h : <b>${price.HP.toFixed(4).replace('.', ',')} €/kWh</b><br>Heures creuses 22h–6h : <b>${price.HC.toFixed(4).replace('.', ',')} €/kWh</b><br>Jours ${LABEL[color].toLowerCase()}s restants : <b>${left ?? '—'}</b></td></tr>
-<tr><td style="padding-top:22px;font-size:13px;color:#8e8e93"><a href="${env.APP_ORIGIN}" style="color:#0a84ff">Ouvrir Tempo</a> · Pour arrêter ces alertes : Réglages → Alertes</td></tr>
+<tr><td style="padding-top:22px;font-size:13px;color:#8e8e93"><a href="${env.APP_ORIGIN}/tempo/" style="color:#0a84ff">Ouvrir Tempo</a> · Pour arrêter ces alertes : Réglages → Alertes</td></tr>
 </table></td></tr></table></body></html>`;
     try {
       await env.EMAIL.send({ to: u.email, from: { email: env.MAIL_FROM, name: 'Tempo' }, subject, text, html });

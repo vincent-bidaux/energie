@@ -1,10 +1,10 @@
 {
-  "name": "tempo",
+  "name": "energie",
   "version": "1.0.0",
-  "description": "Tempo EDF : couleur du jour, de demain, prévisions, calendrier et historique — tempo.abpq.cc",
+  "description": "Énergie : tableau de bord Linky + Gazpar + Tempo (energie.abpq.cc/dashboard) et app Tempo (energie.abpq.cc/tempo)",
   "main": "src/worker.js",
   "scripts": {
-    "test": "esbuild test/model.test.mjs --bundle --platform=node --format=esm --outfile=dist/model.test.mjs --log-level=warning && node --test test/rules.test.mjs dist/model.test.mjs",
+    "test": "esbuild test/model.test.mjs test/energie.test.mjs --bundle --platform=node --format=esm --outdir=dist --log-level=warning && node --test test/rules.test.mjs dist/model.test.js dist/energie.test.js",
     "local": "esbuild scripts/local-run.mjs --bundle --platform=node --format=esm --outfile=dist/local-run.mjs --log-level=warning && node --no-warnings dist/local-run.mjs",
     "deploy": "wrangler deploy",
     "check": "esbuild src/worker.js --bundle --format=esm --platform=neutral --outfile=dist/worker.js",

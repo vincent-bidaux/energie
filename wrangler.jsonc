@@ -1,25 +1,35 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // Nom du Worker conservé (« tempo ») : Workers Builds et le domaine historique y sont rattachés.
   "name": "tempo",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
   "workers_dev": false,
-  "routes": [{ "pattern": "tempo.abpq.cc", "custom_domain": true }],
+  "routes": [
+    { "pattern": "energie.abpq.cc", "custom_domain": true },
+    { "pattern": "tempo.abpq.cc", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/calendar.ics"]
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    // Le Worker passe en premier : redirections de l'ancien domaine et de la racine, API
+    "run_worker_first": true
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "tempo", "database_id": "1774c6e7-63ba-473b-97c8-7f6d44dcd1e6", "migrations_dir": "migrations" }
   ],
   "send_email": [{ "name": "EMAIL" }],
   "vars": {
-    "APP_ORIGIN": "https://tempo.abpq.cc",
+    "APP_ORIGIN": "https://energie.abpq.cc",
     "MAIL_FROM": "noreply@abpq.cc"
   },
-  // ADMIN_TOKEN : secret (wrangler secret put ADMIN_TOKEN)
+  // Secrets (wrangler secret put …, ou tableau de bord Cloudflare → Worker tempo → Paramètres → Variables) :
+  //   ADMIN_TOKEN       relance manuelle de l'ingestion Tempo et /api/energie/sync
+  //   DASHBOARD_EMAILS  email(s) autorisé(s) à voir les vraies données du tableau de bord (séparés par des virgules)
+  //   INGEST_TOKEN      jeton du script Gazpar (POST /api/energie/ingest)
+  //   CONSO_TOKEN       facultatif : jeton Conso API (sinon, à coller dans Réglages du tableau de bord)
   "triggers": { "crons": ["*/5 8-11 * * *", "7 * * * *"] },
   "observability": { "enabled": true }
 }

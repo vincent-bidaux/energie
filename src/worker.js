@@ -5,6 +5,7 @@ import { tariffAt, TARIFFS } from './tariffs.js';
 import { FORECAST_SOURCES } from './sources.js';
 import { ics } from './ics.js';
 import { MODEL } from './model.js';
+import { energieApi, energieCron } from './energie/api.js';
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS' };
 const pub = (data, maxAge = 60) => json(data, 200, { ...CORS, 'cache-control': `public, max-age=${maxAge}` });
@@ -74,7 +75,7 @@ const META = {
   model: { version: MODEL.version, trainedThrough: MODEL.trainedThrough, skill: MODEL.skill },
 };
 
-async function api(req, env, url) {
+async function api(req, env, url, ctx) {
   const path = url.pathname.replace(/\/+$/, '');
   const m = req.method;
   if (m === 'OPTIONS') return new Response(null, { headers: { ...CORS, 'access-control-max-age': '86400' } });
@@ -83,6 +84,12 @@ async function api(req, env, url) {
   if (m !== 'GET' && m !== 'HEAD') {
     const origin = req.headers.get('origin');
     if (origin && origin !== env.APP_ORIGIN && origin !== url.origin) return json({ error: 'forbidden' }, 403);
+  }
+
+  // Tableau de bord énergie
+  if (path.startsWith('/api/energie/')) {
+    const r = await energieApi(req, env, url, ctx);
+    if (r) return r;
   }
 
   if (path === '/api/v1/app' && m === 'GET') {
@@ -157,20 +164,33 @@ async function api(req, env, url) {
   return json({ error: 'not_found' }, 404);
 }
 
+// Ancien domaine : l'app Tempo vit désormais sous energie.abpq.cc/tempo/.
+// L'API et le calendrier restent servis tels quels pour les intégrations existantes.
+const LEGACY_HOSTS = new Set(['tempo.abpq.cc']);
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
-    if (url.pathname.startsWith('/api/') || url.pathname === '/calendar.ics') {
-      try { return await api(req, env, url); } catch (e) {
+    const isApi = url.pathname.startsWith('/api/') || url.pathname === '/calendar.ics';
+    if (isApi) {
+      try { return await api(req, env, url, ctx); } catch (e) {
         console.error(String(e?.stack || e));
         return json({ error: 'server_error' }, 500);
       }
     }
+    const origin = env.APP_ORIGIN || url.origin;
+    if (LEGACY_HOSTS.has(url.hostname)) {
+      const rest = url.pathname === '/' || url.pathname === '/index.html' ? '' : url.pathname.replace(/^\/(tempo\/)?/, '');
+      return Response.redirect(`${origin}/tempo/${rest}${url.search}`, 301);
+    }
+    if (url.pathname === '/' || url.pathname === '/index.html') return Response.redirect(`${url.origin}/dashboard/`, 302);
     return env.ASSETS.fetch(req);
   },
   async scheduled(event, env, ctx) {
     // "*/5 8-11 * * *" : guette la publication de demain ; "7 * * * *" : rafraîchissement complet
     const full = event.cron !== '*/5 8-11 * * *';
     ctx.waitUntil(run(env, { full }).catch((e) => console.error('cron', String(e?.stack || e))));
+    // Tableau de bord énergie : Linky, météo, recalcul (une fois par heure)
+    if (full) ctx.waitUntil(energieCron(env).catch((e) => console.error('cron energie', String(e?.stack || e))));
   },
 };

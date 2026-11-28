@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Énergie — tableau de bord</title>
+  <meta name="description" content="Électricité (Linky) et gaz (Gazpar) : consommation, coûts Tempo, comparaisons d'une année sur l'autre.">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Énergie">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script>try { const t = localStorage.getItem('en_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+  <div class="shell">
+    <nav class="sidebar" aria-label="Navigation">
+      <div class="brand"><span class="logo"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.2 2 4.5 13.4h6.2L9.8 22l8.7-11.4h-6.2z"/></svg></span>Énergie</div>
+      <a class="side-link" href="#/" data-tab=""><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Résumé</a>
+      <a class="side-link" href="#/electricite" data-tab="electricite"><svg viewBox="0 0 24 24"><path d="M13.2 2.5 5 13h6l-1 8.5L18.2 11h-6z"/></svg>Électricité</a>
+      <a class="side-link" href="#/gaz" data-tab="gaz"><svg viewBox="0 0 24 24"><path d="M12 2.8c.8 3.4 5.2 5.6 5.2 10.4a5.2 5.2 0 0 1-10.4 0c0-2.3 1.2-3.8 2.5-5 .1 1.6.6 2.8 1.6 3.5.3-3.2.4-5.9 1.1-8.9z"/></svg>Gaz</a>
+      <a class="side-link" href="#/comparer" data-tab="comparer"><svg viewBox="0 0 24 24"><path d="M4 20V11M9.3 20V5M14.7 20v-6.5M20 20V8"/></svg>Comparer</a>
+      <div class="side-sep"></div>
+      <a class="side-link" href="#/ecran" data-tab="ecran"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="12.5" rx="2.5"/><path d="M8.5 20.5h7"/></svg>Mode écran</a>
+      <a class="side-link" href="/tempo/"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M21.5 12h-2.2M4.7 12H2.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5M18.7 18.7l-1.5-1.5M6.8 6.8 5.3 5.3"/></svg>Tempo ↗</a>
+      <a class="side-link" href="#/reglages" data-tab="reglages"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></svg>Réglages</a>
+      <div class="side-foot" id="side-foot"></div>
+    </nav>
+    <main id="view" class="main" aria-live="polite"></main>
+  </div>
+  <nav class="tabbar" aria-label="Navigation">
+    <a href="#/" data-tab=""><svg viewBox="0 0 28 28"><rect x="4.5" y="4.5" width="8" height="8" rx="2.4"/><rect x="15.5" y="4.5" width="8" height="8" rx="2.4"/><rect x="4.5" y="15.5" width="8" height="8" rx="2.4"/><rect x="15.5" y="15.5" width="8" height="8" rx="2.4"/></svg><span>Résumé</span></a>
+    <a href="#/electricite" data-tab="electricite"><svg viewBox="0 0 28 28"><path d="M15.4 3.5 6.2 15.4h6.9l-1.2 9.1 9.3-11.9h-6.9z"/></svg><span>Électricité</span></a>
+    <a href="#/gaz" data-tab="gaz"><svg viewBox="0 0 28 28"><path d="M14 3.6c.9 3.9 6 6.4 6 11.9a6 6 0 0 1-12 0c0-2.7 1.4-4.4 2.9-5.8.1 1.8.7 3.2 1.9 4 .3-3.7.4-6.7 1.2-10.1z"/></svg><span>Gaz</span></a>
+    <a href="#/comparer" data-tab="comparer"><svg viewBox="0 0 28 28"><path d="M5 23V13M11 23V6M17 23v-8M23 23V9"/></svg><span>Comparer</span></a>
+    <a href="#/reglages" data-tab="reglages"><svg viewBox="0 0 28 28"><path d="M5 8h11M20 8h3M5 14h3M12 14h11M5 20h9M18 20h5"/><circle cx="18" cy="8" r="2.2"/><circle cx="10" cy="14" r="2.2"/><circle cx="16" cy="20" r="2.2"/></svg><span>Réglages</span></a>
+  </nav>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <noscript><p style="padding:24px">Ce tableau de bord a besoin de JavaScript.</p></noscript>
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

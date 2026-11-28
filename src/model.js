@@ -6,7 +6,7 @@ import M from './model.json';
 import { addDays, allowedColors, diffDays, isHoliday, parisNow, seasonOf, seasonStart, weekday } from './rules.js';
 import { RED_TUNNEL_MAX, RED_GUIDE } from './forecast.js';
 
-const UA = { 'user-agent': 'tempo.abpq.cc (+https://tempo.abpq.cc)' };
+const UA = { 'user-agent': 'energie.abpq.cc/tempo (+https://energie.abpq.cc/tempo/)' };
 const ENS = 'https://ensemble-api.open-meteo.com/v1/ensemble';
 const NOISE_DRAWS = 4;
 

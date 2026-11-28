@@ -1,0 +1,33 @@
+# Relève Gazpar quotidienne → energie.abpq.cc (voir docs/ENERGIE.md)
+# Secrets du dépôt : GRDF_USERNAME, GRDF_PASSWORD, INGEST_TOKEN (et facultatif GRDF_PCE)
+name: Gazpar
+
+on:
+  schedule:
+    - cron: "23 6,14 * * *" # 7 h 23 et 15 h 23 (heure d'hiver de Paris)
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Nombre de jours à récupérer (vide = automatique : 3 ans la première fois, puis 14 jours)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "pygazpar>=1.4"
+      - run: python scripts/gazpar_push.py
+        env:
+          GRDF_USERNAME: ${{ secrets.GRDF_USERNAME }}
+          GRDF_PASSWORD: ${{ secrets.GRDF_PASSWORD }}
+          GRDF_PCE: ${{ secrets.GRDF_PCE }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          GAZPAR_DAYS: ${{ github.event.inputs.days }}

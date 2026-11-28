@@ -1,7 +1,7 @@
 // Récupération des données externes. Chaque fonction renvoie des données normalisées
 // ou lève une erreur ; l'orchestration (repli, stockage) est dans ingest.js.
 
-const UA = 'tempo.abpq.cc (+https://tempo.abpq.cc/a-propos)';
+const UA = 'energie.abpq.cc/tempo (+https://energie.abpq.cc/tempo/)';
 
 async function getJSON(url, timeout = 10000) {
   const r = await fetch(url, {
@@ -90,7 +90,7 @@ export function normalize(p) {
 
 // Poids dans le consensus selon l'horizon h (jours). Notre modèle domine à court terme (backtest : docs/MODELE.md).
 export const FORECAST_SOURCES = {
-  'tempo-maison': { name: 'Tempo maison (notre modèle)', url: 'https://github.com/vincent-bidaux/tempo/blob/main/docs/MODELE.md', license: 'MIT', own: true, weight: (h) => (h <= 3 ? 0.6 : h <= 7 ? 0.45 : 0.3), weightLabel: '0,6 → 0,3' },
+  'tempo-maison': { name: 'Tempo maison (notre modèle)', url: 'https://github.com/vincent-bidaux/energie/blob/main/docs/MODELE.md', license: 'MIT', own: true, weight: (h) => (h <= 3 ? 0.6 : h <= 7 ? 0.45 : 0.3), weightLabel: '0,6 → 0,3' },
   'calendrier-tempo': { name: 'Calendrier Tempo EDF', url: 'https://www.calendrier-tempo.fr', license: 'CC BY 4.0', fetch: calendrierTempo, weight: (h) => (h <= 3 ? 0.3 : 0.4), weightLabel: '0,3 → 0,4' },
   'open-dpe': { name: 'Open DPE', url: 'https://open-dpe.fr/tempo-forecast/', license: 'CC BY 4.0', fetch: openDpe, weight: (h) => (h <= 3 ? 0.1 : 0.15), weightLabel: '0,1 → 0,15' },
 };

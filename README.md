@@ -1,4 +1,13 @@
-# Tempo — [tempo.abpq.cc](https://tempo.abpq.cc)
+# Énergie — [energie.abpq.cc](https://energie.abpq.cc)
+
+Deux apps sur le même Worker Cloudflare :
+
+- **[/dashboard](https://energie.abpq.cc/dashboard/)** : tableau de bord électricité (Linky) + gaz (Gazpar) + Tempo. Consommation de la veille, coûts réels au tarif Tempo, comparaisons d'une année sur l'autre, mode écran 16:9. Documentation : **[docs/ENERGIE.md](docs/ENERGIE.md)**.
+- **[/tempo](https://energie.abpq.cc/tempo/)** : l'app Tempo, autonome (ci-dessous).
+
+L'ancien domaine `tempo.abpq.cc` redirige vers `/tempo/` ; son API (`/api/v1/*`) et son calendrier (`/calendar.ics`) restent servis tels quels.
+
+## Tempo
 
 Couleur Tempo EDF d'aujourd'hui et de demain, prévisions jusqu'à J+15, calendrier de la saison (septembre → août) et historique depuis 2014. Application web mobile, thème sombre, sans pisteur.
 
@@ -45,7 +54,9 @@ src/
   auth.js       connexion par code email, préférences
   alerts.js     emails la veille d'un jour rouge/blanc
   ics.js        flux iCalendar
-public/         index.html, styles.css, app.js, icônes, manifest
+  energie/      tableau de bord énergie (voir docs/ENERGIE.md)
+public/tempo/      app Tempo : index.html, styles.css, app.js, icônes, manifest
+public/dashboard/  tableau de bord énergie
 migrations/     schéma D1
 ```
 
@@ -62,7 +73,7 @@ npm install && npm test && npm run local
 Le déploiement est automatique via **Workers Builds** à chaque push sur `main` (`npx wrangler deploy`). Pour relancer l'ingestion à la main (secret `ADMIN_TOKEN`) :
 
 ```bash
-curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" https://tempo.abpq.cc/api/admin/run
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" https://energie.abpq.cc/api/admin/run
 ```
 
 ## Crédits

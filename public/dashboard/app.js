@@ -130,7 +130,7 @@ function demoBanner() {
   const why = {
     anonymous: 'Connectez-vous avec l’adresse du propriétaire pour voir vos vraies données.',
     not_owner: `Le compte ${esc(D.access?.email || '')} n’est pas autorisé à voir les données réelles.`,
-    no_owner: 'Aucun propriétaire n’est encore configuré (secret DASHBOARD_EMAILS).',
+    no_owner: 'Le tableau de bord ne sait pas encore à quelle adresse email montrer les vraies données (secret DASHBOARD_EMAILS à ajouter sur Cloudflare).',
     no_data: 'Vos compteurs ne sont pas encore branchés : collez votre jeton Linky et lancez le script Gazpar.',
     demo_requested: 'Vous avez choisi d’afficher l’aperçu.',
   }[r] || '';
@@ -769,6 +769,18 @@ function viewSettings() {
   if (owner && s) {
     const L = s.status.linky || {}, G = s.status.gas || {}, W = s.status.weather || {};
     const stl = (x, okText) => (x?.ok ? `<span class="val ok">● ${okText}</span>` : x?.error ? '<span class="val ko">⚠︎ erreur</span>' : '<span class="val">—</span>');
+    // État du branchement : ce qui reste à faire pour avoir de vraies données
+    const steps = [
+      ['Accès à vos données', true, 'Secret DASHBOARD_EMAILS'],
+      ['Jeton Linky', s.linky.configured, 'Collez-le dans la section Linky ci-dessous'],
+      ['Courbe de charge Enedis', !!L.lastCurve, L.lastDaily ? 'À activer dans l’espace Enedis (consommation horaire)' : 'Arrive avec les premières données Linky'],
+      ['Jeton d’import gaz', s.ingest.configured, 'Secret INGEST_TOKEN sur le Worker et dans GitHub'],
+      ['Données gaz reçues', !!G.last, 'Identifiants GRDF dans GitHub, puis lancer l’action Gazpar'],
+      ['Prix du gaz de votre contrat', !(s.settings.gas.length === 1 && /repère CRE/.test(s.settings.gas[0].label || '')), 'Section Prix du gaz ci-dessous'],
+    ];
+    const todo = steps.filter((x) => !x[1]).length;
+    parts.push(`<div class="section-h"><h2>Branchement ${todo ? `· ${todo} étape${todo > 1 ? 's' : ''} restante${todo > 1 ? 's' : ''}` : '· terminé'}</h2></div>
+      <div class="group">${steps.map(([t, ok, hint]) => `<div class="cell"><span class="grow">${t}${ok ? '' : `<div class="sub">${hint}</div>`}</span><span class="val ${ok ? 'ok' : 'ko'}">${ok ? '●' : '○'}</span></div>`).join('')}</div>`);
     parts.push(`<div class="section-h"><h2>Linky — électricité</h2></div>
       <div class="group">
         <div class="cell"><span class="grow">Conso API<div class="sub">${s.linky.configured ? `PRM ${esc(s.linky.prm || '')} · jeton ${s.linky.source === 'secret' ? 'en secret Worker' : 'enregistré ici'}${s.linky.expires ? ` · expire le ${fmtDate(s.linky.expires, { weekday: false, year: true })}` : ''}` : 'Pas encore de jeton'}</div></span>${stl(L, L.lastDaily ? fmtShort(L.lastDaily) : 'ok')}</div>

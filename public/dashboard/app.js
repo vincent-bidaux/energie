@@ -764,6 +764,7 @@ function viewSettings() {
   parts.push('<div class="settings">');
   parts.push(`<div class="section-h"><h2>Compte</h2></div>${accountSection()}`);
   if (!owner) {
+    if (state.user && D?.access?.reason === 'not_owner') parts.push(`<p class="caption">Le secret <code>DASHBOARD_EMAILS</code> existe mais ne contient pas <b>${esc(state.user.email)}</b>. Sur Cloudflare (tempo → Settings → Variables and secrets), modifiez-le avec le crayon et collez exactement cette adresse.</p>`);
     parts.push(`<p class="caption">${state.user ? 'Ce compte n’a pas accès aux données réelles. ' : ''}Le tableau de bord affiche les vraies données uniquement à l’adresse configurée dans le secret <code>DASHBOARD_EMAILS</code> du Worker. Les autres voient un aperçu fictif.${state.screenKey ? ' Cet appareil utilise une clé d’écran.' : ''}</p>`);
   }
   if (owner && s) {

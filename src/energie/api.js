@@ -24,7 +24,8 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Qui demande ? propriétaire (email dans DASHBOARD_EMAILS), écran (clé), ou visiteur (aperçu fictif) */
 export async function access(req, env) {
-  const owners = String(env.DASHBOARD_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  // Tolère guillemets, chevrons, « mailto: », espaces : on extrait toutes les adresses du secret
+  const owners = (String(env.DASHBOARD_EMAILS || '').toLowerCase().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/g) || []);
   const user = await currentUser(req, env);
   if (user && owners.includes(user.email)) return { owner: true, read: true, email: user.email };
   const key = req.headers.get('x-energie-key');
